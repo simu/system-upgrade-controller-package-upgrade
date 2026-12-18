@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - master
+  pull_request:
 
 jobs:
   builds:
@@ -32,6 +33,9 @@ jobs:
       - name: Set Tag for build of master branch
         run: echo "TAG=latest" >> ${GITHUB_ENV}
         if: ${{ github.event_name == 'push' }}
+      - name: Set Tag for build of PR
+        run: echo "TAG=test" >> ${GITHUB_ENV}
+        if: ${{ github.event_name == 'pull_request' }}
       - name: Build Image for Ubuntu ${{ matrix.ubuntu_name }}
         run: docker build --build-arg ubuntu_version=${{ matrix.ubuntu_version }} -t ghcr.io/simu/suc-ubuntu-${{ matrix.ubuntu_name }}:$TAG .
       - name: Push Image
