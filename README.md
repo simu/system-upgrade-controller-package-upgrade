@@ -26,6 +26,6 @@ Images are avaiable on the GitHub container registry for
 * [Ubuntu Jammy](https://github.com/simu/system-upgrade-controller-package-upgrade/pkgs/container/suc-ubuntu-jammy)
 * [Ubuntu Noble](https://github.com/simu/system-upgrade-controller-package-upgrade/pkgs/container/suc-ubuntu-noble)
 
-* Every Monday, at 9:00 UTC new images are built and pushed to DockerHub using the date (formatted as `YYYYMMDD`) as the tag.
-* On pushes to `master`, images are built and pushed to DockerHub using tag `latest`.
-* For PRs, images are built and pushed to DockerHub using tag `test`.
+Every Monday, at 9:00 UTC new images are built and pushed to the GitHub container registry using the date (formatted as `YYYYMMDD`) as the tag.
+On pushes to `master`, images are built and pushed to the GitHub container registry using tag `latest`.
+For PRs, images are built and pushed to the GitHub container registry using tag `test`.
