@@ -9,6 +9,9 @@ on:
 
 jobs:
   builds:
+    permissions:
+      contents: read
+      packages: write
     runs-on: ubuntu-latest
     strategy:
       matrix:
