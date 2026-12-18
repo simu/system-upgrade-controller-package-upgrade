@@ -18,6 +18,8 @@ jobs:
         include:
           - ubuntu_version: 22.04
             ubuntu_name: jammy
+          - ubuntu_version: 24.04
+            ubuntu_name: noble
     steps:
       - uses: actions/checkout@v7
       - name: Login to ghcr.io
