@@ -1,13 +1,17 @@
-name: Build images for Docker Hub
+name: Build container images
 on:
   schedule:
     - cron: '0 9 * * 1' # every Monday at 09:00 UTC
   push:
     branches:
       - master
+  pull_request:
 
 jobs:
   builds:
+    permissions:
+      contents: read
+      packages: write
     runs-on: ubuntu-latest
     strategy:
       matrix:
@@ -19,19 +23,26 @@ jobs:
           - ubuntu_version: 22.04
             ubuntu_name: jammy
     steps:
-      - uses: actions/checkout@v2
-      - name: Docker Login
-        run: docker login -u "${{ secrets.DOCKER_USER }}" -p "${{ secrets.DOCKER_PASSWORD }}"
+      - uses: actions/checkout@v7
+      - name: Login to ghcr.io
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.repository_owner }}
+          password: ${{ secrets.GITHUB_TOKEN }}
       - name: Set Tag for scheduled build
         run: echo "TAG=$(date +%Y%m%d)" >> ${GITHUB_ENV}
         if: ${{ github.event_name == 'schedule' }}
       - name: Set Tag for build of master branch
         run: echo "TAG=latest" >> ${GITHUB_ENV}
         if: ${{ github.event_name == 'push' }}
+      - name: Set Tag for build of PR
+        run: echo "TAG=test" >> ${GITHUB_ENV}
+        if: ${{ github.event_name == 'pull_request' }}
       - name: Build Image for Ubuntu ${{ matrix.ubuntu_name }}
-        run: docker build --build-arg ubuntu_version=${{ matrix.ubuntu_version }} -t projectsyn/suc-ubuntu-${{ matrix.ubuntu_name }}:$TAG .
+        run: docker build --build-arg ubuntu_version=${{ matrix.ubuntu_version }} -t ghcr.io/simu/suc-ubuntu-${{ matrix.ubuntu_name }}:$TAG .
       - name: Push Image
-        run: docker push projectsyn/suc-ubuntu-${{ matrix.ubuntu_name }}:$TAG
+        run: docker push ghcr.io/simu/suc-ubuntu-${{ matrix.ubuntu_name }}:$TAG
 
   # Adapted from https://github.com/liskin/gh-workflow-keepalive to
   # avoid depending on that action.
