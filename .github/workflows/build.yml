@@ -42,6 +42,19 @@ jobs:
         run: docker build --build-arg ubuntu_version=${{ matrix.ubuntu_version }} -t ghcr.io/simu/suc-ubuntu-${{ matrix.ubuntu_name }}:$TAG .
       - name: Push Image
         run: docker push ghcr.io/simu/suc-ubuntu-${{ matrix.ubuntu_name }}:$TAG
+      - name: Delete untagged container images
+        # We always delete all container images which are older than a month
+        # after building an image. This way, we should be able to keep the
+        # registry size in check despite building a new image with a new tag
+        # every Monday.
+        uses: dataaxiom/ghcr-cleanup-action@v1
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          package: suc-ubuntu-${{ matrix.ubuntu_name }}
+          validate: true
+          older-than: 1 month
+          delete-untagged: true
+          delete-tags: '*'
 
   # Adapted from https://github.com/liskin/gh-workflow-keepalive to
   # avoid depending on that action.
