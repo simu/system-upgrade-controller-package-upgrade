@@ -1,7 +1,7 @@
 name: Build container images
 on:
   schedule:
-    - cron: '0 9 * * 1' # every Monday at 09:00 UTC
+    - cron: '7 9 * * 1' # every Monday at 09:07 UTC
   push:
     branches:
       - master
