@@ -6,6 +6,7 @@ on:
     branches:
       - master
   pull_request:
+  workflow_dispatch:
 
 jobs:
   builds:
@@ -28,9 +29,9 @@ jobs:
           registry: ghcr.io
           username: ${{ github.repository_owner }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - name: Set Tag for scheduled build
+      - name: Set Tag for scheduled or manually dispatched build
         run: echo "TAG=$(date +%Y%m%d)" >> ${GITHUB_ENV}
-        if: ${{ github.event_name == 'schedule' }}
+        if: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
       - name: Set Tag for build of master branch
         run: echo "TAG=latest" >> ${GITHUB_ENV}
         if: ${{ github.event_name == 'push' }}
